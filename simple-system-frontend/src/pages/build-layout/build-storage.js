@@ -24,20 +24,21 @@ function StorageElements (props) {
       
       return (
         <Fragment key={product._id}>
-          <div className="storage-container"
+          <li className="storage-container"
             style={styles()}
           >
-            <p className={
-                props.storageId === product._id ? "selected-storage": "storage-button"
+            <button className={`options-list-button ${
+                props.storageId === product._id ? "selected-storage": "storage-button"}`
               }
+              aria-pressed={props.storageId === product._id ? "true" : "false"}
               onClick={() => {props.handleClick(product._id,product.price,product.image)}}
             >
               {product.name} {product.space} {product.formFactor} {product.interface}
-            </p>
+            </button>
             <p className="storage-info">
               Price: &#x20B9; {formatCurrency(product.price)}
             </p>
-          </div>
+          </li>
         </Fragment>
       )
     })
@@ -110,6 +111,7 @@ export default function StorageHTML (props) {
     <>
       <h2 className="sub-heading"
         ref={props.ref}
+        id="storage-sub-section"
       >
         Storage
       </h2>
@@ -151,12 +153,12 @@ export default function StorageHTML (props) {
         </div>
       </fieldset>
 
-      <div className="options">
+      <ul className="options">
         <EnchancedComponent 
           {...props}
           capacity = {capacity}
         />
-      </div>
+      </ul>
     </>
   )
 }

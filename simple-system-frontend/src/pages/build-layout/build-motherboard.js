@@ -24,20 +24,21 @@ function MotherboardElements (props) {
   
       return (
         <Fragment key={product._id}>
-          <div className="motherboard-container" 
+          <li className="motherboard-container" 
             style={styles()}
           >
-            <p className={
-                props.motherboardId === product._id? "selected-motherboard": "motherboard-button"
-              }
+            <button className={`options-list-button
+                ${props.motherboardId === product._id? "selected-motherboard": "motherboard-button"}`
+              } 
+              aria-pressed={props.motherboardId === product._id ? "true" : "false"}
               onClick={() => {props.handleClick(product._id,product.price,product.image)}}
             >
               {product.name} ({product.socket} Socket) ({product.size})
-            </p>
+            </button>
             <p className="motherboard-info">
               {product.info} <br/> Price: &#x20B9; {formatCurrency(product.price)}
             </p> 
-          </div>
+          </li>
         </Fragment>
       )
     })
@@ -99,6 +100,7 @@ export default function MotherboardHTML (props) {
     <>
       <h2 className="sub-heading"
         ref={props.ref}
+        id="motherboard-sub-section"
       >
         Motherboard
       </h2>
@@ -151,10 +153,10 @@ export default function MotherboardHTML (props) {
         </div> 
       </fieldset>
       
-      <div className="options">
+      <ul className="options">
         {/* {motherboardElements} */}
         <EnchancedComponent {...props}/>
-      </div>
+      </ul>
     </>
   )
 }

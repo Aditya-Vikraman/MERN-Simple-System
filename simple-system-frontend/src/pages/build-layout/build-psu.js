@@ -16,18 +16,19 @@ function PsuElements (props) {
     props.data.psus.map((product) => {
       return (
         <Fragment key={product._id}>
-          <div className="psu-container">
-            <p className={
-              props.psuId === product._id ? "selected-psu" : "psu-button"
+          <li className="psu-container">
+            <button className={`options-list-button ${
+              props.psuId === product._id ? "selected-psu" : "psu-button"}`
               }
+              aria-pressed={props.psuId === product._id ? "true" : "false"}
               onClick={() => {props.handleClick(product._id,product.price,product.image)}}
             >
               {product.manufacturer} {product.name} {product.wattage} {product.efficiency} {product.modular}
-            </p>
+            </button>
             <p className="psu-info">
               Price: &#x20B9; {formatCurrency(product.price)}
             </p>
-          </div>
+          </li>
         </Fragment>
       )
     })
@@ -71,13 +72,14 @@ export default function PsuHTML (props) {
     <>
       <h2 className="sub-heading"
         ref={props.ref}
+        id="psu-sub-section"
       >
         Power Supply Unit (PSU)
       </h2>
       
-      <div className="options">
+      <ul className="options">
         <EnchancedComponent {...props}/>
-      </div>
+      </ul>
     </>
   )
 }

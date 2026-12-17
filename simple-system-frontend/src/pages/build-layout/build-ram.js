@@ -24,20 +24,21 @@ function RamElements (props) {
   
       return (
         <Fragment key={product._id}>
-          <div className="ram-container"
+          <li className="ram-container"
             style={styles()}
           >
-            <p className={
-                props.ramId === product._id ? "selected-ram" : "ram-button"
+            <button className={`options-list-button ${
+                props.ramId === product._id ? "selected-ram" : "ram-button"}`
               }
+              aria-pressed={props.ramId === product._id ? "true" : "false"}
               onClick={() => {props.handleClick(product._id,product.price,product.image)}}
             >
               {product.name} {product.space} {product.type}
-            </p>
+            </button>
             <p className="ram-info">
               {product.info} <br/> Price: &#x20B9; {formatCurrency(product.price)}
             </p>
-          </div>
+          </li>
         </Fragment>
       )
     })
@@ -101,6 +102,7 @@ export default function RamHTML (props) {
     <>
       <h2 className="sub-heading"
         ref={props.ref}
+        id="ram-sub-section"
       >
         Memory (RAM)
       </h2>
@@ -131,12 +133,12 @@ export default function RamHTML (props) {
         </div>
       </fieldset>
 
-      <div className="options">
+      <ul className="options">
         <EnchancedComponent
           {...props}
           type = {type}
         />
-      </div>
+      </ul>
     </>
   )
 }

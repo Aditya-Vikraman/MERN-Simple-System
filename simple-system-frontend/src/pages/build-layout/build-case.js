@@ -16,18 +16,19 @@ function CaseElements (props) {
     props.data.cases.map((product) => {
       return (
         <Fragment key={product._id}>
-          <div className="case-container">
-            <p className={
-                props.caseId === product._id ? "selected-case" : "case-button"
+          <li className="case-container">
+            <button className={`options-list-button ${
+                props.caseId === product._id ? "selected-case" : "case-button"}`
               }
+              aria-pressed={props.caseId === product._id ? "true" : "false"}
               onClick={() => {props.handleClick(product._id,product.price,product.image)}}
             >
               {product.name} {product.type}
-            </p>
+            </button>
             <p className="case-info">
               Price: &#x20B9; {formatCurrency(product.price)}
             </p>
-          </div>
+          </li>
         </Fragment>
       )
     })
@@ -69,13 +70,14 @@ export default function CaseHTML (props) {
     <>
       <h2 className="sub-heading"
         ref={props.ref}
+        id="case-sub-section"
       >
         Case
       </h2>
       
-      <div className="options">
+      <ul className="options">
         <EnchancedComponent {...props}/>
-      </div>
+      </ul>
     </>
   )
 }

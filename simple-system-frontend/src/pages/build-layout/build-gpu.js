@@ -24,22 +24,23 @@ function GpuElements (props) {
   
       return (
         <Fragment key={product._id}>
-          <div className="gpu-container"
+          <li className="gpu-container"
             style={styles()}
           >
-            <p className={
-                props.gpuId === product._id ? "selected-gpu" : "gpu-button"
+            <button className={`options-list-button ${
+                props.gpuId === product._id ? "selected-gpu" : "gpu-button"}`
               }
+              aria-pressed={props.gpuId === product._id ? "true" : "false"}
               onClick={() => {props.handleClick(product._id,product.price,product.image)}}
             >
               {product.manufacturer} {product.brand} {product.name}
-            </p>
+            </button>
             <p className="gpu-info">
               {product.info}, {product.power}
               <br/> Recommended PSU: {product.psu}
               <br/> Price: &#x20B9; {formatCurrency(product.price)}
             </p>
-          </div>
+          </li>
         </Fragment>
       )
     })
@@ -110,6 +111,7 @@ export default function GpuHTML (props) {
     <>
       <h2 className="sub-heading"
         ref={props.ref}
+        id="gpu-sub-section"
       >
         Graphics Card (GPU)
       </h2>
@@ -140,12 +142,12 @@ export default function GpuHTML (props) {
         </div>
       </fieldset>
     
-      <div className="options">
+      <ul className="options">
         <EnchancedComponent 
           {...props}
           gpuComp = {gpuComp}
         />
-      </div>
+      </ul>
     </>
   )
 }

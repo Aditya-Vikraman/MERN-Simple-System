@@ -24,22 +24,23 @@ function ProcessorElements (props) {
       
       return (
         <Fragment key={product._id}>
-          <div className="cpu-container"
+          <li className="cpu-container"
             style={styles()}
           >
-            <p className={
-              props.cpuId === product._id ? "selected-cpu": "cpu-button"
+            <button className={`options-list-button ${
+              props.cpuId === product._id ? "selected-cpu": "cpu-button"}`
               }
+              aria-pressed={ props.cpuId === product._id ? "true" : "false"}
               onClick={() => {props.handleClick(product._id,product.price,product.image)}}
             >
               {product.brand} {product.name} {product.core} ({product.socket})
-            </p>
+            </button>
             <p className="cpu-info">
               {product.info} 
               <br/> Power: {product.power}
               <br/> Price: &#x20B9; {formatCurrency(product.price)}
             </p>
-          </div>
+          </li>
         </Fragment>
       )
     })
@@ -108,13 +109,14 @@ export default function ProcessorHTML (props) {
     <>
       <h2 className="sub-heading"
         ref={props.ref}
+        id="cpu-sub-section"
       >
         Processor (CPU)
       </h2>
       
-      <div className="options">
+      <ul className="options">
         <EnchancedComponent {...props}/>
-      </div>
+      </ul>
     </>
   )
 }

@@ -131,14 +131,106 @@ function BuildPage () {
 
   const scrollRefs = useRef({})
 
-  function autoScroll (key) {
+  const [viewportObserver, setViewportObserver] = useState(() => true);
+  let scrollTimerPage = null;
+
+  function autoPageScroll (key) {
+    setViewportObserver(false)
+    clearTimeout(scrollTimerPage)
+
     if(scrollRefs.current[key]) {
       scrollRefs.current[key].scrollIntoView({
         behavior: 'smooth',
         block: 'start'
       })
     }
+
+    scrollTimerPage = setTimeout(() => {
+      setViewportObserver(true)
+    }, 700)
   }
+
+  const navRefs = useRef({})
+  const navContainerRef = useRef(null)
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(max-width: 575px)");
+    let activeObserver = null;
+
+    function setActiveSidebarButton(targetId) {
+      Object.values(navRefs.current).forEach((el) => {
+        const isMatch = el.dataset.target === targetId;
+        el.classList.toggle('is-active', isMatch);
+        if (isMatch) {
+          navContainerRef.current.scrollTo({
+            left: el.offsetLeft-(navContainerRef.current.clientWidth/2) + (el.offsetWidth/2),
+            behavior: "smooth"
+          })
+        }
+      });
+    }
+
+    function setupObserver (matches) {
+      if (activeObserver) {
+        activeObserver.disconnect();
+        activeObserver = null;
+      }
+
+      if(!matches) return;
+
+      activeObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            if (viewportObserver) {
+              const id = entry.target.getAttribute('id')
+              // console.log(id)
+              setActiveSidebarButton(id)
+            }
+          }
+        });
+      }, {
+        root: null,
+        rootMargin: '-120px 0px -55% 0px',
+        threshold: 0
+      });
+
+      Object.values(scrollRefs.current).forEach((el) => activeObserver.observe(el))
+    }
+
+    setupObserver(mediaQuery.matches);
+    const handleMediaChange = (event) => setupObserver(event.matches);
+    mediaQuery.addEventListener('change', handleMediaChange);
+
+    return(() => {
+      mediaQuery.removeEventListener('change', handleMediaChange);
+      if (activeObserver) {
+        activeObserver.disconnect();
+      }
+
+    })
+  }, [viewportObserver])
+
+
+  // function useHandleScreenChange (e) {
+  //   useEffect(() => {
+  //     const observer = new IntersectionObserver((entries) => {
+  //       entries.forEach((entry) => {
+  //         if (entry.isIntersecting) {
+  //           console.log(entry)
+  //         }
+  //       });
+  //     }, {
+  //       root: null,
+  //       rootMargin: '-120px 0px -55% 0px',
+  //       threshold: 0
+  //     });
+
+  //     Object.values(scrollRefs.current).forEach((el) => observer.observe(el))
+  //     return(() => {
+  //       observer.disconnect();
+  //     })
+  //   }, [])
+  // }
 
   return (
     <>
@@ -146,11 +238,13 @@ function BuildPage () {
 
       <Header location={"buildPage"}/>
 
-      <div className="build-sidebar">
-        <div className="sidebar-button"
+      <div className="build-sidebar" ref={navContainerRef}>
+        <div className="sidebar-button" 
+          ref={(el) => (navRefs.current['motherboard'] = el)}
+          data-target = "motherboard-sub-section"
           onClick={() => {
             setOverlay({item: "motherboard", path:selectedComponents.motherboardImage || motherboard_icon})
-            autoScroll('motherboard')
+            autoPageScroll('motherboard')
           }}
         >
           {selectedComponents.motherboardImage === '' ? (
@@ -169,9 +263,11 @@ function BuildPage () {
           /> */}
         </div>
         <div className="sidebar-button"
+          ref={(el) => (navRefs.current['cpu'] = el)}
+          data-target = "cpu-sub-section"
           onClick={() => {
             setOverlay({item: "processor", path:selectedComponents.cpuImage || cpu_icon})
-            autoScroll('cpu')
+            autoPageScroll('cpu')
           }}
         >
           {selectedComponents.cpuImage === '' ? (
@@ -187,9 +283,11 @@ function BuildPage () {
           
         </div>
         <div className="sidebar-button"
+          ref={(el) => (navRefs.current['gpu'] = el)}
+          data-target = "gpu-sub-section"
           onClick={() => {
             setOverlay({item:"grapics card", path:selectedComponents.gpuImage || gpu_icon})
-            autoScroll('gpu')
+            autoPageScroll('gpu')
           }}
         >
           {selectedComponents.gpuImage === '' ? (
@@ -204,9 +302,11 @@ function BuildPage () {
           }
         </div>
         <div className="sidebar-button"
+          ref={(el) => (navRefs.current['storage'] = el)}
+          data-target = "storage-sub-section"
           onClick={() => {
             setOverlay({item:"storage", path:selectedComponents.storageImage || storage_icon})
-            autoScroll('storage')
+            autoPageScroll('storage')
           }}
         >
           {selectedComponents.storageImage === '' ? (
@@ -221,9 +321,11 @@ function BuildPage () {
           }
         </div>
         <div className="sidebar-button"
+          ref={(el) => (navRefs.current['ram'] = el)}
+          data-target = "ram-sub-section"
           onClick={() => {
             setOverlay({item:"memory", path:selectedComponents.ramImage || ram_icon})
-            autoScroll('ram')
+            autoPageScroll('ram')
           }}
         >
           {selectedComponents.ramImage === '' ? (
@@ -238,9 +340,11 @@ function BuildPage () {
           }
         </div>
         <div className="sidebar-button"
+          ref={(el) => (navRefs.current['psu'] = el)}
+          data-target = "psu-sub-section"
           onClick={() => {
             setOverlay({item:"power supply", path:selectedComponents.psuImage || psu_icon})
-            autoScroll('psu')
+            autoPageScroll('psu')
           }}
         >
           {selectedComponents.psuImage === '' ? (
@@ -255,9 +359,11 @@ function BuildPage () {
           }
         </div>
         <div className="sidebar-button"
+          ref={(el) => (navRefs.current['case'] = el)}
+          data-target = "case-sub-section"
           onClick={() => {
             setOverlay({item:"case", path:selectedComponents.caseImage || case_icon})
-            autoScroll('case')
+            autoPageScroll('case')
           }}
         >
           {selectedComponents.caseImage === '' ? (
@@ -272,9 +378,11 @@ function BuildPage () {
           }
         </div>
         <div className="sidebar-button"
+          ref={(el) => (navRefs.current['cooler'] = el)}
+          data-target = "cooler-sub-section"
           onClick={() => {
             setOverlay({item:"cooler", path:selectedComponents.coolerImage || cooler_icon})
-            autoScroll('cooler')
+            autoPageScroll('cooler')
           }}
         >
           {selectedComponents.coolerImage === '' ? (
@@ -405,91 +513,96 @@ function BuildPage () {
             />
           </section>
 
-          <section aria-labelledby="label" className="section-2">
-            <h2 id="label" className="cost-title">
+          <section aria-labelledby="cost-heading-id" className="section-2">
+            <h2 id="cost-heading-id" className="cost-title">
               Cost Summary
             </h2>
-            <div className="js-section-2">
-              <div className="cost-element">
-                <p>
-                  Motherboard :
-                </p>
-                <p className="cost">
-                  &#x20B9; {formatCurrency(selectedComponents.motherboardPrice)}
-                </p>
-              </div>
-
-              <div className="cost-element">
-                <p>
-                  Processor :
-                </p>
-                <p className="cost">
-                  &#x20B9; {formatCurrency(selectedComponents.cpuPrice)}
-                </p>
-              </div>
-
-              <div className="cost-element">
-                <p>
-                  Graphics Card :
-                </p>
-                <p className="cost"> 
-                  &#x20B9; {formatCurrency(selectedComponents.gpuPrice)}
-                </p>
-              </div>
-
-              <div className="cost-element">
-                <p>
-                  Storage : 
-                </p>
-                <p className="cost">
-                  &#x20B9; {formatCurrency(selectedComponents.storagePrice)}
-                </p>
-              </div>
-
-              <div className="cost-element">
-                <p>
-                  Memory :
-                </p>
-                <p className="cost">
-                  &#x20B9; {formatCurrency(selectedComponents.ramPrice)}
-                </p>
-              </div>
-              
-              <div className="cost-element">
-                <p> 
-                  Power Supply :
-                </p>
-                <p className="cost">
-                  &#x20B9; {formatCurrency(selectedComponents.psuPrice)}
-                </p>
-              </div>
-
-              <div className="cost-element">
-                <p>
-                  Case :
-                </p>
-                <p className="cost">
-                  &#x20B9; {formatCurrency(selectedComponents.casePrice)}
-                </p>
-              </div>
-
-              <div className="cost-element">
-                <p>
-                  Cooler :
-                </p>
-                <p className="cost">
-                  &#x20B9; {formatCurrency(selectedComponents.coolerPrice)}
-                </p>
-              </div>
-
-              <div className="cost-bar">
-                <p>
-                  Total :
-                </p>
-                <p className="cost">
-                  &#x20B9; {formatCurrency(totalCost)}
-                </p>
-              </div>
+            <div className="cost-table-container">
+              <table aria-labelledby="cost-heading-id" className="cost-table"> 
+                <tbody>
+                  <tr className="cost-element">
+                    <th>
+                      Motherboard :
+                    </th>
+                    <td className="cost">
+                      {selectedComponents.motherboardPrice === 0 ? 'Please select a motherboard' : `\u20B9 ${formatCurrency(selectedComponents.motherboardPrice)}`}
+                    </td>
+                  </tr>
+                
+                  <tr className="cost-element">
+                    <th>
+                      Processor :
+                    </th>
+                    <td className="cost">
+                      {selectedComponents.cpuPrice === 0 ? 'Please select a processor' : `\u20B9 ${formatCurrency(selectedComponents.cpuPrice)
+                      }`}
+                    </td>
+                  </tr>
+                
+                  <tr className="cost-element">
+                    <th>
+                      Graphics Card :
+                    </th>
+                    <td className="cost"> 
+                      {selectedComponents.gpuPrice === 0 ? 'Please select a graphics card' : `\u20B9 ${formatCurrency(selectedComponents.gpuPrice)}`}
+                    </td>
+                  </tr>
+                
+                  <tr className="cost-element">
+                    <th>
+                      Storage : 
+                    </th>
+                    <td className="cost">
+                      {selectedComponents.storagePrice === 0 ? 'Please select a storage' : `\u20B9 ${formatCurrency(selectedComponents.storagePrice)}`}
+                    </td>
+                  </tr>
+                
+                  <tr className="cost-element">
+                    <th>
+                      Memory :
+                    </th>
+                    <td className="cost">
+                      {selectedComponents.ramPrice === 0 ? 'Please select a memory' : `\u20B9 ${formatCurrency(selectedComponents.ramPrice)}`}
+                    </td>
+                  </tr>
+                  
+                  <tr className="cost-element">
+                    <th> 
+                      Power Supply :
+                    </th>
+                    <td className="cost">
+                      {selectedComponents.psuPrice === 0 ? 'Please select a power supply' : `\u20B9 ${formatCurrency(selectedComponents.psuPrice)}`}
+                    </td>
+                  </tr>
+                
+                  <tr className="cost-element">
+                    <th>
+                      Case  :
+                    </th>
+                    <td className="cost">
+                      {selectedComponents.casePrice=== 0 ? 'Please select a case' : `\u20B9 ${formatCurrency(selectedComponents.casePrice)}`}
+                    </td>
+                  </tr>
+                
+                  <tr className="cost-element">
+                    <th>
+                      Cooler  :
+                    </th>
+                    <td className="cost">
+                      {selectedComponents.coolerPrice === 0 ? 'Please select a cooler' : `\u20B9 ${formatCurrency(selectedComponents.coolerPrice)}`}
+                    </td>
+                  </tr>
+                
+                  <tr className="total-cost-bar">
+                    <th>
+                      Total :
+                    </th>
+                    <td className="cost">
+                      &#x20B9; {formatCurrency(totalCost)}
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
           </section>
         </div>

@@ -58,8 +58,11 @@ function withDataFetching (WrapedComponent, dataSourceUrl) {
     )
   }
 
+  // below setting reading name to HOC will make it easier to debug in react dev tools.
   const WrapedComponentName = WrapedComponent.displayName || WrapedComponent.name || 'Component';
-  WithDataFetchingComponent.displayName = `WithDataFetching(${WrapedComponentName});`
+  // above original components name in order of priority (displayName - custom name explicitly set on component), (name - standard function/class name), (Component - fallback)
+  WithDataFetchingComponent.displayName = `WithDataFetching(${WrapedComponentName})`;
+  // above sets a displayName of returned component.
 
   return WithDataFetchingComponent;
 }

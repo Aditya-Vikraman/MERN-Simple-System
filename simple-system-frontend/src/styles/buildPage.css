@@ -16,11 +16,11 @@ main.buildpage {
 
 .build-grid {
   display: grid;
-  grid-template-columns: 1fr 300px;
+  grid-template-columns: 1fr 400px;
   column-gap: 5px;
 }
 
-@media (max-width: 1070px) {
+@media (max-width: 1170px) {
   .build-grid {
     grid-template-columns: 1fr;
   }
@@ -32,8 +32,6 @@ main.buildpage {
   max-width: 600px;
   margin-bottom: 20px;
 }
-
-
 
 .sub-heading {
   font-weight: 600;
@@ -64,6 +62,7 @@ main.buildpage {
 
 .options {
   padding: 5px 0px 5px 20px;
+  list-style-type: none;
 }
 
 @media (max-width: 575px) {
@@ -72,9 +71,20 @@ main.buildpage {
   }
 }
 
-.options P {
-  cursor: pointer;
+.options p {
   padding: 2px 10px;
+}
+
+.options-list-button {
+  font-family: Poppins, Arial;
+  font-size: 1.01rem;
+  text-align: start;
+
+  background-color: transparent;
+
+  border: 1px solid #a5a5a5;
+
+  cursor: pointer;
 }
 
 .motherboard-button:hover, .cpu-button:hover, .gpu-button:hover, .storage-button:hover, .ram-button:hover, .psu-button:hover, .case-button:hover, .cooler-button:hover {
@@ -110,7 +120,7 @@ main.buildpage {
   box-shadow: 2px 0px 5px rgba(0, 0, 0, 0.5);
 
   position: absolute;
-  top: 28px;
+  top: 100%;
 
   opacity: 0;
   transition: opacity 0.15s;
@@ -135,16 +145,16 @@ main.buildpage {
   border : 1px solid rgb(220, 220, 220);
   padding: 5px;
   /* width: 300px; */
-  max-width: 300px;
+  max-width: 400px;
   box-sizing: border-box;
 }
 
-@media (min-width: 1070px) {
+@media (min-width: 1170px) {
   .section-2 {
     position: fixed;
     top: 68px;
     right: 10px;
-    width: 300px;
+    width: 400px;
   }
 }
 
@@ -153,26 +163,38 @@ main.buildpage {
   justify-content: center;
   background-color: rgb(220, 220, 220);
   padding: 5px 0;
+
+  margin-bottom: 6px;
+
+  font-weight: 500;
+  font-size: 20px;
 }
 
-.cost-element, .cost-bar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 5px 15px;
+.cost-table {
+  width: 100%;
+
+  text-align: center;
+
+  border-collapse: separate;
+  border-spacing: 0px 10px; /* 0 horizontal gap, 10px vertical row gap */
+}
+
+.cost-element {
+  margin-bottom: 5px;
+}
+
+.cost-element th, .total-cost-bar {
+  font-size: 1.15rem;
+  font-weight: 500;
 }
 
 .cost {
   font-family: Roboto, Arial;
+  text-align: start;
 }
 
-.cost-bar {
+.total-cost-bar {
   background-color: rgb(220, 220, 220);
-}
-
-.cost-title, .cost-bar {
-  font-weight: 500;
-  font-size: 20px;
 }
 
 /*  ================= side bar ================= */
@@ -182,9 +204,15 @@ main.buildpage {
   top: 60px;
   left: 0;
   bottom: 0px;
+
   width: 120px;
 
   background-color: rgb(100, 100, 100);
+
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+  overflow-y: auto;
 }
 
 .sidebar-button {
@@ -193,8 +221,10 @@ main.buildpage {
   align-items: center;
   justify-content: center;
 
-  margin: 5px 20px;
+  margin: auto 20px;
   padding: 5px 0;
+
+  flex: 0 0 auto;
 
   background-color: rgb(150, 150, 150);
   height: 55px;
@@ -204,7 +234,7 @@ main.buildpage {
 }
 
 .sidebar-button:hover {
-  margin: 5px 10px;
+  margin: auto 10px;
 }
 
 .build-sidebar img {
@@ -230,9 +260,10 @@ main.buildpage {
     height: 60px;
     width: 100%;
 
-    display: flex;
+    flex-direction: row;
     flex-wrap: nowrap;
-    overflow: auto;
+    overflow-x: auto;
+    overflow-y: hidden;
 
     z-index: 900;
   }
@@ -245,6 +276,11 @@ main.buildpage {
     margin: auto 15px;
     
     flex: 0 0 auto;
+  }
+
+  .sidebar-button.is-active {
+    background-color: rgb(220, 220, 220);
+    outline: 2px solid #ffffff;
   }
 
   .sidebar-button:hover {

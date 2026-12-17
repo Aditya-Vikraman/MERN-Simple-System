@@ -16,20 +16,21 @@ function CoolerElements (props) {
     props.data.coolers.map((product) => {
       return (
         <Fragment key={product._id}>
-          <div className="cooler-container">
-            <p className={
-                props.coolerId === product._id ? "selected-cooler" : "cooler-button"
+          <li className="cooler-container">
+            <button className={`options-list-button ${
+                props.coolerId === product._id ? "selected-cooler" : "cooler-button"}`
               }
+              aria-pressed={props.coolerId === product._id ? "true" : "false"}
               onClick={() => {props.handleClick(product._id,product.price,product.image)}}
             >
               {product.manufacturer} {product.name} 
-            </p>
+            </button>
             <p className="cooler-info">
               {product.info} 
               <br/> {product.tdp} TDP
               <br/> Price: &#x20B9; {formatCurrency(product.price)}
             </p>
-          </div>
+          </li>
         </Fragment>
       )
     })
@@ -74,13 +75,14 @@ export default function CoolerHTML (props) {
     <>
       <h2 className="sub-heading"
         ref={props.ref}
+        id="cooler-sub-section"
       >
         Cooler
       </h2>
       
-      <div className="options">
+      <ul className="options">
         <EnchancedComponent {...props}/>
-      </div>
+      </ul>
     </>
   )
 }
