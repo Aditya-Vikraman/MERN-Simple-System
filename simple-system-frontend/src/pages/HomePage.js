@@ -1,8 +1,9 @@
-import {useState, useEffect, useRef} from 'react';
+import {useState, useEffect, useRef, useCallback} from 'react';
 
 import { ScrollRestoration } from 'react-router-dom';
 
 import {Header} from '../components/Header.js';
+import OverlayElement from '../components/OverlayElement.js';
 import mail_icon from '../images/icons/mail-icon.png';
 import mail_image from '../images/mail.png';
 
@@ -12,7 +13,7 @@ import '../styles/homePage.css';
 import {formatCurrency} from '../utils/money.js';
 
 function HomePage () {
-  const [overlay, setOverlay] = useState(() => "");
+  const [overlay, setOverlay] = useState(() => ({item: "", path: "", selected: null}));
   const [search, setSearch] = useState (() => "");
 
   const [data, setData] = useState(() => []);
@@ -152,8 +153,8 @@ function HomePage () {
           <div className="product-image-container">
             <img className="product-image" 
               src={`/${props.image}`}
-              alt="Laptop product"
-              onClick={() => {setOverlay(`/${props.image}`)}}
+              alt="Laptop product" 
+              onClick={() => {setOverlay({item: "laptop", path: `/${props.image}`, selected: true})}}
             />
           </div>
           <div className="info-grid">
@@ -209,28 +210,33 @@ function HomePage () {
     )
   }
 
-  const focusRef = useRef(null)
+  const handleClose = useCallback(() => {
+    setOverlay({item: "", path: "", selected: null})
+  }, []); 
+  
+  // const focusRef = useRef(null)
 
-  function OverlayElement () {
-    useEffect(() => {
-      // if (focusRef.current) {
-      //   focusRef.current.focus()
-      // }
-      focusRef.current?.focus()
-    },[])
-    return (
-      <div className="overlay">
-        <img src={overlay} alt="laptop Enlarged"/>
-        <button className="close-button" 
-          aria-label="close overlay image"
-          onClick={() => setOverlay("")}
-          ref={focusRef}
-        >
-          X
-        </button>
-    </div>
-    )
-  } 
+  // function OverlayElement () {
+  //   useEffect(() => {
+  //     // if (focusRef.current) {
+  //     //   focusRef.current.focus()
+  //     // }
+  //     focusRef.current?.focus()
+  //   },[])
+  //   // console.log('overlay laptops')
+  //   return (
+  //     <div className="overlay">
+  //       <img src={overlay} alt="laptop Enlarged"/>
+  //       <button className="close-button" 
+  //         aria-label="close overlay image"
+  //         onClick={() => setOverlay("")}
+  //         ref={focusRef}
+  //       >
+  //         X
+  //       </button>
+  //   </div>
+  //   )
+  // } 
  
   return (
     <>
@@ -249,7 +255,11 @@ function HomePage () {
         </div>
 
         <div className="image-box">
-          {overlay !== "" && <OverlayElement/>}
+          {overlay.item !== "" && 
+            <OverlayElement overlay={overlay}
+              handleClick={handleClose}
+            />
+          }
         </div>
       </main>
 

@@ -1,9 +1,10 @@
 import { ScrollRestoration } from 'react-router-dom';
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useCallback } from 'react';
 
 import { Header } from '../components/Header.js';
 import { formatCurrency } from '../utils/money.js';
-import  ImageWithSpinner from '../components/ImageWithSpinner.js';
+import ImageWithSpinner from '../components/ImageWithSpinner.js';
+import OverlayElement from '../components/OverlayElement.js';
 
 import MotherboardHTML from './build-layout/build-motherboard.js';
 import ProcessorHTML from './build-layout/build-cpu.js';
@@ -55,79 +56,89 @@ function BuildPage () {
       coolerImage: "",
     })
   )
-  const [overlay, setOverlay] = useState(() => ({item: "", path: ""}))
+  
   const [socket, setSocket] = useState(() => "");
 
   const totalCost = selectedComponents.motherboardPrice + selectedComponents.cpuPrice + selectedComponents.gpuPrice + selectedComponents.storagePrice + selectedComponents.ramPrice + selectedComponents.psuPrice + selectedComponents.casePrice + selectedComponents.coolerPrice
 
-  const focusRef = useRef(null)
+  const [overlay, setOverlay] = useState(() => ({item: "", path: "", selected: null}))
+  const handleClose = useCallback(() => {
+    setOverlay({item: "", path: "", selected: null})
+  }, []); 
+  // above useCallback is used because everytime the parent rerenders the inline function will return a new reference, which breaks the memo
 
-  function OverlayElement () {
-    let selected;
-    if (overlay.item === "motherboard") {
-      selectedComponents.motherboardImage !== "" ?
-        selected = true :
-        selected = false
-    }
-    if (overlay.item === "processor") {
-      selectedComponents.cpuImage !== "" ?
-        selected = true :
-        selected = false
-    }
-    if (overlay.item === "grapics card") {
-      selectedComponents.gpuImage !== "" ?
-        selected = true :
-        selected = false
-    }
-    if (overlay.item === "storage") {
-      selectedComponents.storageImage !== "" ?
-        selected = true :
-        selected = false
-    }
-    if (overlay.item === "memory") {
-      selectedComponents.ramImage !== "" ?
-        selected = true :
-        selected = false
-    }
-    if (overlay.item === "power supply") {
-      selectedComponents.psuImage !== "" ?
-        selected = true :
-        selected = false
-    }
-    if (overlay.item === "case") {
-      selectedComponents.caseImage !== "" ?
-        selected = true :
-        selected = false
-    }
-    if (overlay.item === "cooler") {
-      selectedComponents.coolerImage !== "" ?
-        selected = true :
-        selected = false
-    }
+  // use memo(component) to prevent OverlayElement form running twice (beacuse sidebar button calls setState twice 1.to set overlay 2.autoPageScroll sets viewportObserver state)
+  // a memoized component will re-render only if its props change
+  // below moved OverlayElement out of parent. else on every parent re-render, a brand new memoized OverlayElement/OverlayElement will be created. 
+  // const focusRef = useRef(null)
 
-    useEffect(() => {
-      // if (focusRef.current) {
-      //   focusRef.current.focus()
-      // }
-      focusRef.current?.focus({
-        preventScroll: true
-      })
-    },[])
+  // function OverlayElement () {
+  //   let selected;
+  //   if (overlay.item === "motherboard") {
+  //     selectedComponents.motherboardImage !== "" ?
+  //       selected = true :
+  //       selected = false
+  //   }
+  //   if (overlay.item === "processor") {
+  //     selectedComponents.cpuImage !== "" ?
+  //       selected = true :
+  //       selected = false
+  //   }
+  //   if (overlay.item === "grapics card") {
+  //     selectedComponents.gpuImage !== "" ?
+  //       selected = true :
+  //       selected = false
+  //   }
+  //   if (overlay.item === "storage") {
+  //     selectedComponents.storageImage !== "" ?
+  //       selected = true :
+  //       selected = false
+  //   }
+  //   if (overlay.item === "memory") {
+  //     selectedComponents.ramImage !== "" ?
+  //       selected = true :
+  //       selected = false
+  //   }
+  //   if (overlay.item === "power supply") {
+  //     selectedComponents.psuImage !== "" ?
+  //       selected = true :
+  //       selected = false
+  //   }
+  //   if (overlay.item === "case") {
+  //     selectedComponents.caseImage !== "" ?
+  //       selected = true :
+  //       selected = false
+  //   }
+  //   if (overlay.item === "cooler") {
+  //     selectedComponents.coolerImage !== "" ?
+  //       selected = true :
+  //       selected = false
+  //   }
 
-    return (
-      <div className="overlay overlay-build">
-        <img src={overlay.path} alt={selected? `selected ${overlay.item} Enlarged` : `default ${overlay.item} icon`}/>
-        {!selected && <p>Please select a {overlay.item}</p>}
-        <button className="close-button"
-          aria-label="close overlay image"
-          onClick={() => setOverlay({item: "", path: ""})}
-          ref={focusRef}
-        >
-          X
-        </button>
-    </div>
-    )
-  } 
+  //   useEffect(() => {
+  //     // if (focusRef.current) {
+  //     //   focusRef.current.focus()
+  //     // }
+  //     focusRef.current?.focus({
+  //       preventScroll: true
+  //     })
+  //   },[])
+  //   console.log('overlay memo')
+
+  //   return (
+  //     <div className="overlay overlay-build">
+  //       <img src={overlay.path} alt={selected? `selected ${overlay.item} Enlarged` : `default ${overlay.item} icon`}/>
+  //       {!selected && <p>Please select a {overlay.item}</p>}
+  //       <button className="close-button"
+  //         aria-label="close overlay image"
+  //         onClick={() => setOverlay({item: "", path: ""})}
+  //         ref={focusRef}
+  //       >
+  //         X
+  //       </button>
+  //   </div>
+  //   )
+  // }
 
   const scrollRefs = useRef({})
 
@@ -243,7 +254,10 @@ function BuildPage () {
           ref={(el) => (navRefs.current['motherboard'] = el)}
           data-target = "motherboard-sub-section"
           onClick={() => {
-            setOverlay({item: "motherboard", path:selectedComponents.motherboardImage || motherboard_icon})
+            setOverlay({item: "motherboard", 
+              path:selectedComponents.motherboardImage || motherboard_icon,
+              selected:selectedComponents.motherboardImage !== "" ? true : false
+            })
             autoPageScroll('motherboard')
           }}
         >
@@ -266,7 +280,10 @@ function BuildPage () {
           ref={(el) => (navRefs.current['cpu'] = el)}
           data-target = "cpu-sub-section"
           onClick={() => {
-            setOverlay({item: "processor", path:selectedComponents.cpuImage || cpu_icon})
+            setOverlay({item: "processor", 
+              path:selectedComponents.cpuImage || cpu_icon,
+              selected: selectedComponents.cpuImage !== "" ? true : false 
+            })
             autoPageScroll('cpu')
           }}
         >
@@ -286,7 +303,10 @@ function BuildPage () {
           ref={(el) => (navRefs.current['gpu'] = el)}
           data-target = "gpu-sub-section"
           onClick={() => {
-            setOverlay({item:"grapics card", path:selectedComponents.gpuImage || gpu_icon})
+            setOverlay({item:"grapics card", 
+              path:selectedComponents.gpuImage || gpu_icon,
+              selected: selectedComponents.gpuImage !== "" ? true : false
+            })
             autoPageScroll('gpu')
           }}
         >
@@ -305,7 +325,10 @@ function BuildPage () {
           ref={(el) => (navRefs.current['storage'] = el)}
           data-target = "storage-sub-section"
           onClick={() => {
-            setOverlay({item:"storage", path:selectedComponents.storageImage || storage_icon})
+            setOverlay({item:"storage", 
+              path:selectedComponents.storageImage || storage_icon,
+              selected: selectedComponents.storageImage !== "" ? true : false
+            })
             autoPageScroll('storage')
           }}
         >
@@ -324,7 +347,10 @@ function BuildPage () {
           ref={(el) => (navRefs.current['ram'] = el)}
           data-target = "ram-sub-section"
           onClick={() => {
-            setOverlay({item:"memory", path:selectedComponents.ramImage || ram_icon})
+            setOverlay({item:"memory", 
+              path:selectedComponents.ramImage || ram_icon,
+              selected: selectedComponents.ramImage !== "" ? true : false
+            })
             autoPageScroll('ram')
           }}
         >
@@ -343,7 +369,10 @@ function BuildPage () {
           ref={(el) => (navRefs.current['psu'] = el)}
           data-target = "psu-sub-section"
           onClick={() => {
-            setOverlay({item:"power supply", path:selectedComponents.psuImage || psu_icon})
+            setOverlay({item:"power supply",
+              path:selectedComponents.psuImage || psu_icon,
+              selected: selectedComponents.psuImage !== "" ? true : false
+            })
             autoPageScroll('psu')
           }}
         >
@@ -362,7 +391,10 @@ function BuildPage () {
           ref={(el) => (navRefs.current['case'] = el)}
           data-target = "case-sub-section"
           onClick={() => {
-            setOverlay({item:"case", path:selectedComponents.caseImage || case_icon})
+            setOverlay({item:"case", 
+              path:selectedComponents.caseImage || case_icon,
+              selected: selectedComponents.caseImage !== "" ? true : false
+            })
             autoPageScroll('case')
           }}
         >
@@ -381,7 +413,10 @@ function BuildPage () {
           ref={(el) => (navRefs.current['cooler'] = el)}
           data-target = "cooler-sub-section"
           onClick={() => {
-            setOverlay({item:"cooler", path:selectedComponents.coolerImage || cooler_icon})
+            setOverlay({item:"cooler", 
+              path:selectedComponents.coolerImage || cooler_icon,
+              selected: selectedComponents.coolerImage !== "" ? true : false
+            }) 
             autoPageScroll('cooler')
           }}
         >
@@ -608,7 +643,13 @@ function BuildPage () {
         </div>
 
         <div className="image-box js-image-box">
-          {overlay.path !== "" && <OverlayElement/>}
+          {overlay.path !== "" && 
+            <OverlayElement 
+              overlay={overlay} 
+              handleClick={handleClose}
+            />
+          }
+          {/* {overlay.path !== "" && <OverlayElement/>} */}
         </div>
       </main>
     </>

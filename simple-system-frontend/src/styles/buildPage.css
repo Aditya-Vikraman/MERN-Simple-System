@@ -184,7 +184,7 @@ main.buildpage {
 }
 
 .cost-element th, .total-cost-bar {
-  font-size: 1.15rem;
+  font-size: 1rem;
   font-weight: 500;
 }
 
@@ -347,7 +347,7 @@ main.buildpage {
 
 .overlay img {
   max-width: 100%;
-  max-height: 550px;
+  max-height: 100%;
 }
 
 .close-button {
